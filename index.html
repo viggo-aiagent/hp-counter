@@ -79,6 +79,19 @@ button:active{transform:scale(.96);filter:brightness(1.3)}
   <button id="reset">Reset</button>
 </footer>
 
+<style>
+.ins{position:fixed;left:10px;right:10px;bottom:10px;z-index:9;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border:1px solid var(--gold);border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--gold2),0 6px 24px #000c;font-size:13px;letter-spacing:.06em}
+.ins[hidden]{display:none}
+.ins span{margin-right:auto}
+.ins button{height:44px;min-width:44px;padding:0 14px;font-weight:700}
+#insYes{color:#10161c;border-color:var(--gold);background:linear-gradient(#f3dc9a,#d4af5a);letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+</style>
+<aside class="ins" id="ins" hidden role="dialog" aria-label="Install HP Counter">
+  <span>Install HP Counter for offline play</span>
+  <button id="insYes">Install</button>
+  <button id="insNo" aria-label="dismiss">✕</button>
+</aside>
+
 <script>
 const KEY='hp-counter-v1', hot=window.claude?.hot;
 let s={start:20,hp:[20,20],rounds:[0,0],names:['Character 1','Character 2']};
@@ -127,6 +140,17 @@ $('reset').onclick=e=>{
   clearTimeout(armT);b.classList.remove('arm');b.textContent='Reset';
   s.hp=[s.start,s.start];s.rounds=[0,0];draw();save();
 };
+const INS='hp-counter-install-dismissed';let insEvt;
+function insOff(){try{localStorage.setItem(INS,'1')}catch(e){}$('ins').hidden=true;insEvt=null}
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  let off;try{off=localStorage.getItem(INS)}catch(x){}
+  if(off)return;
+  insEvt=e;$('ins').hidden=false;
+});
+$('insYes').onclick=()=>{const e=insEvt;insOff();e?.prompt()};
+$('insNo').onclick=insOff;
+addEventListener('appinstalled',insOff);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 </script>
