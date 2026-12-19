@@ -88,7 +88,7 @@ button:active{transform:scale(.96);filter:brightness(1.3)}
 .ins b{font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .ins p{font-size:14px;color:var(--mute)}
 .ins button{width:100%;height:50px;font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-#insYes{color:#10161c;border-color:var(--gold);background:linear-gradient(#f3dc9a,#d4af5a)}
+#insYes,#updYes{color:#10161c;border-color:var(--gold);background:linear-gradient(#f3dc9a,#d4af5a)}
 </style>
 <aside class="ins" id="ins" hidden role="dialog" aria-modal="true" aria-label="Install HP Counter">
   <div>
@@ -98,9 +98,17 @@ button:active{transform:scale(.96);filter:brightness(1.3)}
     <button id="insNo">Not now</button>
   </div>
 </aside>
+<aside class="ins" id="upd" hidden role="dialog" aria-modal="true" aria-label="Update available" style="z-index:10">
+  <div>
+    <b>Update available</b>
+    <p id="updMsg"></p>
+    <button id="updYes">Update now</button>
+    <button id="updNo">Later</button>
+  </div>
+</aside>
 
 <script>
-const VER='5';
+const VER='6';
 const KEY='hp-counter-v1', hot=window.claude?.hot;
 let s={start:20,hp:[20,20],rounds:[0,0],names:['Character 1','Character 2']};
 const $=id=>document.getElementById(id);
@@ -156,6 +164,25 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEvt=e;$('ins').
 $('insYes').onclick=()=>{const e=insEvt;insOff();e?.prompt()};
 $('insNo').onclick=insOff;
 addEventListener('appinstalled',insOff);
+async function checkUpdate(){
+  try{
+    const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;
+    const v=(await r.json()).version;
+    if(+v>+VER){$('updMsg').textContent='Version '+v+' is ready. You have v'+VER+'. Your HP and names are kept.';$('upd').hidden=false}
+  }catch(e){}
+}
+$('updNo').onclick=()=>{$('upd').hidden=true};
+$('updYes').onclick=async()=>{
+  const b=$('updYes');b.disabled=true;b.textContent='Updating…';
+  try{
+    if(window.caches)await Promise.all((await caches.keys()).map(k=>caches.delete(k)));
+    const reg=await navigator.serviceWorker?.getRegistration();await reg?.update();
+    await fetch(location.href,{cache:'reload'});
+  }catch(e){}
+  location.reload();
+};
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('upd').hidden)checkUpdate()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 </script>
