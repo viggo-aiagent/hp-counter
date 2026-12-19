@@ -80,16 +80,21 @@ button:active{transform:scale(.96);filter:brightness(1.3)}
 </footer>
 
 <style>
-.ins{position:fixed;left:10px;right:10px;bottom:10px;z-index:9;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border:1px solid var(--gold);border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--gold2),0 6px 24px #000c;font-size:13px;letter-spacing:.06em}
+.ins{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px;background:#05080bcc}
 .ins[hidden]{display:none}
-.ins span{margin-right:auto}
-.ins button{height:44px;min-width:44px;padding:0 14px;font-weight:700}
-#insYes{color:#10161c;border-color:var(--gold);background:linear-gradient(#f3dc9a,#d4af5a);letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+.ins div{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 18px 18px;text-align:center;border:1px solid var(--gold);border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 5px var(--gold2),0 10px 40px #000}
+.ins b{font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ins p{font-size:14px;color:var(--mute)}
+.ins button{width:100%;height:50px;font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+#insYes{color:#10161c;border-color:var(--gold);background:linear-gradient(#f3dc9a,#d4af5a)}
 </style>
-<aside class="ins" id="ins" hidden role="dialog" aria-label="Install HP Counter">
-  <span>Install HP Counter for offline play</span>
-  <button id="insYes">Install</button>
-  <button id="insNo" aria-label="dismiss">✕</button>
+<aside class="ins" id="ins" hidden role="dialog" aria-modal="true" aria-label="Install HP Counter">
+  <div>
+    <b>Install HP Counter</b>
+    <p>Add it to your home screen and play offline.</p>
+    <button id="insYes">Install</button>
+    <button id="insNo">Not now</button>
+  </div>
 </aside>
 
 <script>
