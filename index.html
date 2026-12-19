@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HP Counter</title>
+<meta name="claude:search" content="A health point counter for two characters with an original high-fantasy look: midnight sky, gold filigree frames and glowing numerals. Tap plus and minus to change each character's HP, rename them, count rounds completed per character, set the starting HP and reset. Two framed panels stacked for phone use, the top one upside down for a player sitting opposite, like a life tracker for tabletop or card games.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1016">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#0b1016;--ink:#efe6cf;--mute:#a39a82;--gold:#d4af5a;--gold2:#8a6f2e;--card:#121a22;--a:#e8a13c;--b:#7fd1c0;--low:#ff6b5e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{color:var(--ink);font:16px/1.3 Cinzel,Georgia,"Times New Roman",serif;display:flex;flex-direction:column;gap:10px;padding:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 47%,#ffe9a8aa 50%,transparent 51%),radial-gradient(1px 1px at 30% 72%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 90% 63%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 66% 88%,#fff5 50%,transparent 51%),radial-gradient(120% 80% at 50% 50%,#16222c,var(--bg))}
+button{font:inherit;color:var(--ink);border:1px solid var(--gold2);background:linear-gradient(#1b2630,#111920);border-radius:12px;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.96);filter:brightness(1.3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.p{flex:1;min-height:0;position:relative;border:1px solid var(--gold);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;
+ background:radial-gradient(90% 70% at 50% 45%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%),var(--card);
+ box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 5px var(--gold2),0 0 18px #0008}
+.p::before,.p::after{content:"✦";position:absolute;top:9px;color:var(--gold);font-size:12px;opacity:.8}
+.p::before{left:12px}.p::after{right:12px}
+.p.a{--c:var(--a);transform:rotate(180deg)}.p.b{--c:var(--b)}
+.name{width:80%;text-align:center;font:700 18px/1.2 Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c);background:transparent;border:0;border-bottom:1px dashed transparent;padding:4px;border-radius:0;text-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.name:focus{outline:0;border-bottom-color:var(--c)}
+.rd{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.rd::before,.rd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.rd::after{transform:scaleX(-1)}
+.rd button{width:40px;height:34px;font-size:18px;font-weight:700;border-radius:50%;width:34px}
+.rd b{color:var(--gold);font-size:16px;font-variant-numeric:tabular-nums}
+.hp{flex:1;display:flex;align-items:center;font-weight:900;font-size:clamp(60px,19vh,150px);line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#fff3d2;text-shadow:0 0 14px color-mix(in srgb,var(--c) 80%,transparent),0 0 40px color-mix(in srgb,var(--c) 45%,transparent)}
+.hp.low{color:#ffd9d4;text-shadow:0 0 14px var(--low),0 0 40px var(--low)}
+.hp small{font-size:.2em;font-weight:700;color:var(--low);margin-left:.5em;letter-spacing:.15em;text-shadow:none}
+.row{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr;gap:8px;width:100%}
+.row button{height:58px;font-size:20px;font-weight:700}
+.row .big{font-size:30px;font-weight:900;color:#10161c;border-color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 75%,#000));box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+</style>
+<section class="p a" data-i="0">
+  <input class="name" id="name0" value="Character 1" maxlength="24" aria-label="Character 1 name" autocomplete="off">
+  <div class="rd"><button data-r="-1" aria-label="one round fewer">−</button><span>Rounds <b id="rd0"></b></span><button data-r="1" aria-label="one round more">+</button></div>
+  <div class="hp" id="hp0" aria-live="polite"></div>
+  <div class="row">
+    <button data-d="-5">−5</button><button class="big" data-d="-1" aria-label="minus 1">−</button>
+    <button class="big" data-d="1" aria-label="plus 1">+</button><button data-d="5">+5</button>
+  </div>
+</section>
+<section class="p b" data-i="1">
+  <input class="name" id="name1" value="Character 2" maxlength="24" aria-label="Character 2 name" autocomplete="off">
+  <div class="rd"><button data-r="-1" aria-label="one round fewer">−</button><span>Rounds <b id="rd1"></b></span><button data-r="1" aria-label="one round more">+</button></div>
+  <div class="hp" id="hp1" aria-live="polite"></div>
+  <div class="row">
+    <button data-d="-5">−5</button><button class="big" data-d="-1" aria-label="minus 1">−</button>
+    <button class="big" data-d="1" aria-label="plus 1">+</button><button data-d="5">+5</button>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.bar span{margin-right:auto}
+.bar button{height:44px;min-width:44px;padding:0 14px;font-weight:700}
+.bar output{min-width:2.2em;text-align:center;font-weight:700;font-size:16px;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+#reset{letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+#reset.arm{background:var(--low);color:#10161c;border-color:transparent}
+</style>
+<footer class="bar">
+  <span>Start HP</span>
+  <button id="sDown" aria-label="lower start HP">−</button>
+  <output id="start"></output>
+  <button id="sUp" aria-label="raise start HP">+</button>
+  <button id="reset">Reset</button>
+</footer>
+
+<script>
+const KEY='hp-counter-v1', hot=window.claude?.hot;
+let s={start:20,hp:[20,20],rounds:[0,0],names:['Character 1','Character 2']};
+const $=id=>document.getElementById(id);
+function load(d){
+  if(d&&Array.isArray(d.hp))return Object.assign(s,d);
+  try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.hp))Object.assign(s,j)}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function draw(){
+  [0,1].forEach(i=>{
+    const el=$('hp'+i);
+    el.textContent=s.hp[i];
+    $('rd'+i).textContent=s.rounds[i];
+    el.classList.toggle('low',s.hp[i]<=Math.max(1,Math.floor(s.start/4)));
+    if(s.hp[i]<=0){const k=document.createElement('small');k.textContent='Fallen';el.append(k)}
+  });
+  $('start').textContent=s.start;
+}
+function start(d){
+  load(d);
+  [0,1].forEach(i=>{$('name'+i).value=s.names[i]});
+  draw();
+  hot?.snapshot(()=>s);
+}
+document.querySelectorAll('.p').forEach(p=>{
+  const i=+p.dataset.i;
+  p.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.r)s.rounds[i]=Math.max(0,Math.min(999,s.rounds[i]+ +b.dataset.r));
+    else s.hp[i]=Math.max(0,Math.min(999,s.hp[i]+ +b.dataset.d));
+    draw();save();
+  });
+  $('name'+i).addEventListener('input',e=>{s.names[i]=e.target.value;save()});
+});
+function setStart(n){s.start=Math.max(1,Math.min(999,n));draw();save()}
+$('sDown').onclick=()=>setStart(s.start-(s.start>20?10:s.start>10?5:1));
+$('sUp').onclick=()=>setStart(s.start+(s.start>=20?10:s.start>=10?5:1));
+let armT;
+$('reset').onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains('arm')){
+    b.classList.add('arm');b.textContent='Tap again';
+    armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset'},2500);return;
+  }
+  clearTimeout(armT);b.classList.remove('arm');b.textContent='Reset';
+  s.hp=[s.start,s.start];s.rounds=[0,0];draw();save();
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+hot?.ready?hot.ready(start):start(hot?.data??{});
+</script>
+</body>
+</html>
