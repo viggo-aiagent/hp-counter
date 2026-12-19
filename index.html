@@ -145,14 +145,10 @@ $('reset').onclick=e=>{
   clearTimeout(armT);b.classList.remove('arm');b.textContent='Reset';
   s.hp=[s.start,s.start];s.rounds=[0,0];draw();save();
 };
-const INS='hp-counter-install-dismissed';let insEvt;
-function insOff(){try{localStorage.setItem(INS,'1')}catch(e){}$('ins').hidden=true;insEvt=null}
-addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  let off;try{off=localStorage.getItem(INS)}catch(x){}
-  if(off)return;
-  insEvt=e;$('ins').hidden=false;
-});
+let insEvt;
+try{localStorage.removeItem('hp-counter-install-dismissed')}catch(e){}
+function insOff(){$('ins').hidden=true;insEvt=null}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEvt=e;$('ins').hidden=false});
 $('insYes').onclick=()=>{const e=insEvt;insOff();e?.prompt()};
 $('insNo').onclick=insOff;
 addEventListener('appinstalled',insOff);
